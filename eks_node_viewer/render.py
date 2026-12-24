@@ -10,7 +10,8 @@ from rich.text import Text
 from .model import INSTANCE_LABELS, RESOURCES, ZONE_LABELS, Node, Snapshot, Totals
 
 NODE_BAR = 20
-USED, SLACK, FREE = ("█", "green"), ("▒", "dim"), ("░", "bright_black")
+# Requested space shares the usage hue because two shades of grey look alike on light terminals.
+USED, SLACK, FREE = ("█", "green"), ("▒", "green"), ("░", "bright_black")
 # CPU bursting is only throttled, while memory above requests risks eviction or an OOM kill.
 BURST = {"cpu": ("▓", "cyan"), "memory": ("!", "bold red")}
 SHORT = {"cpu": "cpu", "memory": "mem"}
@@ -69,7 +70,7 @@ def _raw_totals(totals: Totals, resource: str) -> str:
     return f"{shown} of {totals.allocatable / scale:.1f} {unit}"
 
 
-def _header(snapshot: Snapshot, width: int) -> list[Text]:
+def _header(snapshot: Snapshot, width: int, live: bool) -> list[Text]:
     lines = [
         Text.assemble(
             (snapshot.context, "bold"),
@@ -96,6 +97,8 @@ def _header(snapshot: Snapshot, width: int) -> list[Text]:
     legend = [(USED, "used"), (SLACK, "requested, unused"), (BURST["cpu"], "cpu burst")]
     legend += [(BURST["memory"], "mem burst"), (FREE, "free")]
     lines.append(Text(GAP).join(Text.assemble(glyph, f" {name}") for glyph, name in legend))
+    if live:
+        lines[-1].append(f"{GAP}q to quit", "dim")
 
     covered = snapshot.nodes_with_usage
     if snapshot.metrics_error or (snapshot.nodes and not covered):
@@ -146,7 +149,7 @@ def render(
     extra_labels: Sequence[str] = (),
     error: str | None = None,
 ) -> Text:
-    lines = _header(snapshot, width)
+    lines = _header(snapshot, width, live=height is not None)
     if error:
         lines.append(Text(f"refresh failed, showing last good data: {error}", "bold red"))
 

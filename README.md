@@ -37,7 +37,7 @@ Needs `kubectl` and Python 3.9+, which on macOS comes with Apple's Command Line 
 ## Usage
 
 ```sh
-eks-node-viewer-py                                   # live view, Ctrl-C to exit
+eks-node-viewer-py                                   # live view, q or Ctrl-C to exit
 eks-node-viewer-py --once --context staging          # print once
 eks-node-viewer-py --sort mem-use --interval 10
 eks-node-viewer-py --extra-labels karpenter.sh/nodepool,team

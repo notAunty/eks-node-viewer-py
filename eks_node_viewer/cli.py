@@ -5,8 +5,12 @@ from __future__ import annotations
 import argparse
 import math
 import os
+import signal
 import sys
+import termios
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from rich.console import Console
 from rich.live import Live
@@ -46,6 +50,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+@contextmanager
+def quit_on_q() -> Iterator[None]:
+    """Make the terminal treat q as its quit key, so it interrupts a slow kubectl call just like Ctrl-C."""
+    if not sys.stdin.isatty():
+        yield
+        return
+    original = termios.tcgetattr(sys.stdin)
+    changed = termios.tcgetattr(sys.stdin)
+    changed[3] &= ~termios.ECHO
+    changed[6][termios.VQUIT] = b"q"
+    previous = signal.signal(signal.SIGQUIT, signal.default_int_handler)
+    termios.tcsetattr(sys.stdin, termios.TCSADRAIN, changed)
+    try:
+        yield
+    finally:
+        termios.tcsetattr(sys.stdin, termios.TCSAFLUSH, original)
+        signal.signal(signal.SIGQUIT, previous)
+
+
 def watch(client: Kubectl, console: Console, args: argparse.Namespace) -> None:
     with console.status("Querying cluster"):
         snapshot = client.snapshot()
@@ -79,7 +102,8 @@ def main(argv: list[str] | None = None) -> int:
             snapshot = client.snapshot()
             console.print(render(snapshot, console.width, None, args.sort, args.extra_labels))
         else:
-            watch(client, console, args)
+            with quit_on_q():
+                watch(client, console, args)
     except KubectlError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
