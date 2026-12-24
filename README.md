@@ -22,13 +22,11 @@ ip-10-0-1-14.us-east-1.compute.internal  cpu ░░░░░░░░░░░�
 
 ## Setup
 
-Requires Python 3.10+, [uv](https://docs.astral.sh/uv/) and a working `kubectl`. Live usage also needs [metrics-server](https://github.com/kubernetes-sigs/metrics-server)
-
 ```sh
-uv venv
-uv pip install -e .
-source .venv/bin/activate
+sudo curl -fsSL --create-dirs -o /usr/local/bin/eks-node-viewer-py https://github.com/notAunty/eks-node-viewer-py/releases/latest/download/eks-node-viewer-py && sudo chmod 755 /usr/local/bin/eks-node-viewer-py
 ```
+
+Needs `kubectl` and Python 3.9+, which on macOS comes with Apple's Command Line Tools (`xcode-select --install`). Live usage also needs [metrics-server](https://github.com/kubernetes-sigs/metrics-server) in the cluster. Run the same command again to upgrade
 
 ## Usage
 
@@ -66,7 +64,12 @@ eks-node-viewer-py --extra-labels karpenter.sh/nodepool,team
 
 ## Development
 
+Uses [uv](https://docs.astral.sh/uv/)
+
 ```sh
+uv venv && uv pip install -e . ruff
+source .venv/bin/activate
 python -m unittest discover -s tests
-uv pip install ruff && ruff format . && ruff check .
+ruff format . && ruff check .
+./build.sh    # writes the standalone dist/eks-node-viewer-py
 ```
