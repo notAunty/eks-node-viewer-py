@@ -23,10 +23,16 @@ ip-10-0-1-14.us-east-1.compute.internal  cpu ░░░░░░░░░░░�
 ## Setup
 
 ```sh
-sudo curl -fsSL --create-dirs -o /usr/local/bin/eks-node-viewer-py https://github.com/notAunty/eks-node-viewer-py/releases/latest/download/eks-node-viewer-py && sudo chmod 755 /usr/local/bin/eks-node-viewer-py
+curl -fsSL --create-dirs -o ~/.local/bin/eks-node-viewer-py https://github.com/notAunty/eks-node-viewer-py/releases/latest/download/eks-node-viewer-py && chmod +x ~/.local/bin/eks-node-viewer-py
 ```
 
-Needs `kubectl` and Python 3.9+, which on macOS comes with Apple's Command Line Tools (`xcode-select --install`). Live usage also needs [metrics-server](https://github.com/kubernetes-sigs/metrics-server) in the cluster. Run the same command again to upgrade
+If the command is not found afterwards, add `~/.local/bin` to your `PATH` and open a new terminal:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
+Needs `kubectl` and Python 3.9+, which on macOS comes with Apple's Command Line Tools (`xcode-select --install`). Live usage also needs [metrics-server](https://github.com/kubernetes-sigs/metrics-server) in the cluster. Run the install command again to upgrade
 
 ## Usage
 
