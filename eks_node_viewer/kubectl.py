@@ -17,6 +17,7 @@ def _run(*args: str) -> str:
     try:
         result = subprocess.run(
             ["kubectl", *args],
+            check=False,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             encoding="utf-8",

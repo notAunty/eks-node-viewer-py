@@ -9,7 +9,7 @@ _SCALE |= {f"{prefix}i": Decimal(1024) ** (i + 1) for i, prefix in enumerate("KM
 _QUANTITY = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)([A-Za-z]*)")
 
 
-def parse_quantity(value: str | int | float | None) -> Decimal:
+def parse_quantity(value: str | float | None) -> Decimal:
     """Convert a quantity to cores or bytes. Unset counts as zero."""
     if value is None:
         return Decimal(0)

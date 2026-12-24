@@ -40,9 +40,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--sort", choices=SORT_KEYS, default="name", help="node order; resource keys sort highest first"
     )
-    parser.add_argument(
-        "--extra-labels", type=_labels, default=[], metavar="KEY,KEY", help="node labels to display"
-    )
+    parser.add_argument("--extra-labels", type=_labels, default=[], metavar="KEY,KEY", help="node labels to display")
     return parser.parse_args(argv)
 
 
@@ -84,5 +82,5 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
-        return 0 if not args.once else 130
+        return 130 if args.once else 0
     return 0

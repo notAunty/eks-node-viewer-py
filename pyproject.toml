@@ -13,5 +13,8 @@ dependencies = ["rich>=13"]
 [project.scripts]
 eks-node-viewer-py = "eks_node_viewer.cli:main"
 
+[tool.ruff]
+line-length = 120
+
 [tool.setuptools]
 packages = ["eks_node_viewer"]
