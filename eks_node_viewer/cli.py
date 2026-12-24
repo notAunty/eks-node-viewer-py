@@ -8,7 +8,9 @@ import os
 import signal
 import sys
 import termios
+import threading
 import time
+import tty
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -52,21 +54,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 @contextmanager
 def quit_on_q() -> Iterator[None]:
-    """Make the terminal treat q as its quit key, so it interrupts a slow kubectl call just like Ctrl-C."""
     if not sys.stdin.isatty():
         yield
         return
-    original = termios.tcgetattr(sys.stdin)
-    changed = termios.tcgetattr(sys.stdin)
-    changed[3] &= ~termios.ECHO
-    changed[6][termios.VQUIT] = b"q"
-    previous = signal.signal(signal.SIGQUIT, signal.default_int_handler)
-    termios.tcsetattr(sys.stdin, termios.TCSADRAIN, changed)
+    fd = sys.stdin.fileno()
+
+    def read_keys() -> None:
+        while key := os.read(fd, 1):
+            if key == b"q":
+                # Interrupt the whole group, as Ctrl-C does, so a slow kubectl call does not delay the exit.
+                os.killpg(0, signal.SIGINT)
+                return
+
+    original = termios.tcgetattr(fd)
+    tty.setcbreak(fd, termios.TCSANOW)  # the default mode would discard a q pressed during startup
+    threading.Thread(target=read_keys, daemon=True).start()
     try:
         yield
     finally:
-        termios.tcsetattr(sys.stdin, termios.TCSAFLUSH, original)
-        signal.signal(signal.SIGQUIT, previous)
+        termios.tcsetattr(fd, termios.TCSAFLUSH, original)
 
 
 def watch(client: Kubectl, console: Console, args: argparse.Namespace) -> None:
