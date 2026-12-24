@@ -7,7 +7,7 @@ name = "eks-node-viewer-py"
 version = "0.1.0"
 description = "Layered view of Kubernetes node usage, requests and limits against allocatable capacity"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = ["rich>=13"]
 
 [project.scripts]

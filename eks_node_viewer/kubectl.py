@@ -1,5 +1,7 @@
 """Collect cluster state by shelling out to kubectl."""
 
+from __future__ import annotations
+
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor

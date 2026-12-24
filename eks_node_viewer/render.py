@@ -1,5 +1,7 @@
 """Render a snapshot as styled terminal text."""
 
+from __future__ import annotations
+
 from collections.abc import Sequence
 from decimal import Decimal
 
