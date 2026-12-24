@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eks-node-viewer-py"
-version = "0.1.0"
+version = "0.1.1"
 description = "Layered view of Kubernetes node usage, requests and limits against allocatable capacity"
 readme = "README.md"
 requires-python = ">=3.9"
